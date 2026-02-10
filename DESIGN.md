@@ -1,4 +1,4 @@
-# Albert: Design Document
+# Self-Driving Orchestrator: Design Document
 
 ## A Self-Managing, Self-Directed Amplifier System
 
@@ -14,7 +14,7 @@ Large language models are smart but lack metacognition. They can solve hard
 problems in a single session but cannot manage themselves across sessions,
 recover from failures, monitor their own health, or set their own goals.
 
-Albert is a system built on Amplifier that adds these missing layers. It is:
+The self-driving orchestrator is a system built on Amplifier that adds these missing layers. It is:
 
 - **Self-managing**: sessions monitor their own health and recover from failures
 - **Self-directing**: the system can decompose goals, validate work, and make
@@ -30,7 +30,7 @@ higher layers are attempted.
 
 ### 1.1 What This Is NOT
 
-- Not a new LLM or fine-tune. Albert uses existing models as-is.
+- Not a new LLM or fine-tune. The self-driving orchestrator uses existing models as-is.
 - Not an Amplifier kernel modification. Everything is bundles, hooks, and tools.
 - Not a theoretical framework. This is a buildable system with concrete
   mechanisms for each layer.
@@ -118,7 +118,7 @@ for 2 consecutive checks = stuck. Triggers recovery.
 
 ### 2.4 Amplifier Primitives Available
 
-The kernel provides mechanisms; Albert adds policy on top.
+The kernel provides mechanisms; the self-driving orchestrator adds policy on top.
 
 | Primitive | What It Gives Us |
 |-----------|-----------------|
@@ -404,7 +404,7 @@ categories (e.g., "research X") could be auto-approved within a time budget.
 
 ### 4.2 The Boot Sequence
 
-When the user runs `amplifier run --bundle albert "Build me X"`:
+When the user runs `amplifier run --bundle self-driving "Build me X"`:
 
 ```
 Phase 1: NEGOTIATE (human + system, interactive)
@@ -455,7 +455,7 @@ Phase 4: COMPLETE
 All state is file-based. No databases. Fully inspectable, greppable, git-trackable.
 
 ```
-{project}/albert-state/
+{project}/self-driving-state/
 +-- config.json          # Autonomy level, time budget, model prefs
 +-- goals.json           # Goal tree: tasks, validation types, done_when
 +-- orchestrator.json    # Heartbeat, current focus, token usage, context health
@@ -660,7 +660,7 @@ When max iterations are reached:
 
 ## 6. The Orchestrator's Character
 
-The orchestrator is the "personality" of Albert. Its behavior is defined by
+The orchestrator is the "personality" of the self-driving system. Its behavior is defined by
 context files in the bundle. Key traits:
 
 ### 6.1 Pure Delegation
@@ -721,7 +721,7 @@ Anything you'd change about this plan?"
 ## 7. Bundle Structure
 
 ```
-amplifier-bundle-albert/
+amplifier-bundle-self-driving/
 +-- bundle.md                        # Thin root bundle
 +-- behaviors/
 |   +-- metacognition.yaml           # L1: heartbeat, token tracking, state tools
@@ -748,8 +748,8 @@ amplifier-bundle-albert/
 
 The root bundle.md is thin (~15 lines of YAML). It composes:
 - amplifier-foundation (base tools, delegation, sessions)
-- albert:behaviors/metacognition (L1 survival layer)
-- albert:behaviors/validation (L4 quality layer)
+- self-driving:behaviors/metacognition (L1 survival layer)
+- self-driving:behaviors/validation (L4 quality layer)
 
 The orchestrator's context gets thin awareness pointers (~25 lines each) that
 say "this capability exists, delegate to agent X." Heavy documentation lives
@@ -760,8 +760,8 @@ in agent context sinks only.
 ## 8. Open Questions
 
 ### 8.1 Naming
-"Albert" is a working title. The system needs a name that captures
-self-direction and autonomy without being pretentious. Open to ideas.
+"Self-driving" was chosen as the name for this system, capturing
+self-direction and autonomy in a clear, unpretentious way.
 
 ### 8.2 Multi-Session Coordination (L3)
 The current design has one orchestrator. True multi-session coordination
@@ -783,7 +783,7 @@ handoff.
 ### 8.5 Watchdog Restart Context
 When the watchdog restarts the orchestrator, how much context does the new
 session get? The overnight build pattern writes a RESUME.md with current state
-and diagnosis. Albert should do the same, but the format and content of the
+and diagnosis. The self-driving orchestrator should do the same, but the format and content of the
 resume context needs specification.
 
 ### 8.6 Cost Management

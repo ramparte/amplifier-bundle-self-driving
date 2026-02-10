@@ -1,4 +1,4 @@
-"""Albert heartbeat hook — updates last_heartbeat in orchestrator.json.
+"""Self-driving orchestrator heartbeat hook — updates last_heartbeat in orchestrator.json.
 
 Registers for tool:post and content_block:end events so external processes
 (including state-analyst) can monitor liveness via the orchestrator.json
@@ -87,10 +87,10 @@ async def mount(coordinator: Any, config: dict[str, Any] | None = None) -> None:
     """Register heartbeat hook handlers.
 
     Config:
-        state_dir:  Base state directory (default: "albert-state").
+        state_dir:  Base state directory (default: "self-driving-state").
     """
     config = config or {}
-    state_dir = Path(config.get("state_dir", "albert-state"))
+    state_dir = Path(config.get("state_dir", "self-driving-state"))
 
     hook = HeartbeatHook(state_dir)
 

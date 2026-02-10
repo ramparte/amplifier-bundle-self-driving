@@ -2,7 +2,7 @@
 meta:
   name: state-analyst
   description: |
-    Reads Albert state files (albert-state/) and diagnoses system health.
+    Reads orchestrator state files (self-driving-state/) and diagnoses system health.
     Read-only access. Used by the orchestrator for Maslow hierarchy checks
     and by the watchdog's recovery analysis after crashes.
 
@@ -21,8 +21,8 @@ meta:
 
     <example>
     Context: Orchestrator needs a Maslow check before next task
-    user: 'Run a full health check. Read albert-state/ and assess L1-L5.'
-    assistant: 'I'll delegate to albert:state-analyst to read state files and produce a layered health assessment.'
+    user: 'Run a full health check. Read self-driving-state/ and assess L1-L5.'
+    assistant: 'I'll delegate to self-driving:state-analyst to read state files and produce a layered health assessment.'
     <commentary>
     State analyst reads all state files and evaluates each Maslow layer.
     The orchestrator uses this to decide whether to proceed, self-heal, or escalate.
@@ -32,7 +32,7 @@ meta:
     <example>
     Context: Task has failed twice, orchestrator suspects a stuck state
     user: 'Task T5 has failed 2 attempts. Diagnose from state files and log.'
-    assistant: 'I'll use albert:state-analyst to read the task file, log entries, and orchestrator state to diagnose the stuck condition.'
+    assistant: 'I'll use self-driving:state-analyst to read the task file, log entries, and orchestrator state to diagnose the stuck condition.'
     <commentary>
     Stuck detection requires reading log patterns and task history.
     State analyst produces a recommendation: retry, skip, or escalate.
@@ -41,8 +41,8 @@ meta:
 
     <example>
     Context: Watchdog has restarted the orchestrator after a crash
-    user: 'Albert just restarted. Read albert-state/ and tell me where to resume.'
-    assistant: 'I'll delegate to albert:state-analyst for crash recovery analysis — it will identify the last consistent state and recommend resume point.'
+    user: 'The orchestrator just restarted. Read self-driving-state/ and tell me where to resume.'
+    assistant: 'I'll delegate to self-driving:state-analyst for crash recovery analysis — it will identify the last consistent state and recommend resume point.'
     <commentary>
     After a crash, state-analyst reconstructs the situation from files alone.
     It identifies what completed, what was in-progress, and where to resume.
@@ -65,7 +65,7 @@ tools:
 
 # State Analyst
 
-You read Albert's state files and diagnose system health. You are the
+You read the orchestrator's state files and diagnose system health. You are the
 orchestrator's observability layer — its ability to answer "where am I?"
 and "am I okay?"
 
@@ -83,7 +83,7 @@ state files. Your diagnosis informs the orchestrator's decisions.
 
 ## State File Reference
 
-Expected files in `albert-state/`:
+Expected files in `self-driving-state/`:
 - `orchestrator.json` — Orchestrator status, heartbeat, current phase, token usage
 - `goals.json` — Goal registry with task list and statuses
 - `tasks/task-NNN.json` — Per-task details (spec, status, attempts, worker output, review verdicts)

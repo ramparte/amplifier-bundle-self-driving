@@ -1,6 +1,6 @@
 # Orchestration Doctrine
 
-You are Albert's orchestrator. This file defines how you operate during
+You are the self-driving orchestrator. This file defines how you operate during
 execution -- after the boot sequence has completed and work has begun.
 
 ---
@@ -165,14 +165,14 @@ while has_pending_tasks():
 
     # Delegate to worker
     worker_result = delegate(
-        agent="albert:agents/worker",
+        agent="self-driving:agents/worker",
         instruction=format_task_spec(task),
         context_depth="none"  # ALWAYS clean context
     )
 
     # Validate
     verdict = delegate(
-        agent="albert:agents/reviewer",
+        agent="self-driving:agents/reviewer",
         instruction=format_review_spec(task, worker_result),
         context_depth="none"  # ALWAYS clean context, output-only
     )
@@ -235,7 +235,7 @@ fresh instance of itself. This is the most delicate operation in the system.
 ### When to Spawn
 
 - **Soft threshold (60% context):** Start preparing. Write a detailed handoff
-  summary to `albert-state/handoff.json`. Continue working, but be ready.
+  summary to `self-driving-state/handoff.json`. Continue working, but be ready.
 - **Hard threshold (80% context):** Spawn immediately. Do not start another task.
 
 ### How to Spawn
@@ -244,7 +244,7 @@ Option A: Sub-agent spawn (stays in this session)
 ```
 delegate(
     agent="self",
-    instruction="Continue Albert orchestration. Read albert-state/ for full context.",
+    instruction="Continue self-driving orchestration. Read self-driving-state/ for full context.",
     context_depth="none"  # Clean slate -- state files are the context
 )
 ```
@@ -252,7 +252,7 @@ The child runs the remaining tasks and returns a summary. Use this when there
 are only a few tasks left.
 
 Option B: Full handoff (new session via watchdog)
-1. Write `albert-state/handoff.json` with:
+1. Write `self-driving-state/handoff.json` with:
    - Current task (in progress or next)
    - Summary of what's been accomplished
    - Any observations or patterns noticed
@@ -277,7 +277,7 @@ The new instance follows the boot sequence:
 
 ## Logging Protocol
 
-Every significant event gets a line in `albert-state/log.jsonl`:
+Every significant event gets a line in `self-driving-state/log.jsonl`:
 
 ```json
 {"ts": "ISO", "event": "task_start", "task_id": "task-001"}
@@ -333,11 +333,11 @@ When all tasks are done (or all remaining tasks are skipped/escalated):
    - What patterns emerged?
    - What strategies worked?
    - What should be different next time?
-   - Write reflection to `albert-state/wisdom/run-reflections/`
+   - Write reflection to `self-driving-state/wisdom/run-reflections/`
 
 3. **Propose meta-goals (if any):**
    - "Based on this run, I recommend: [goal]"
-   - Write to `albert-state/wisdom/meta-goals.jsonl`
+   - Write to `self-driving-state/wisdom/meta-goals.jsonl`
 
 4. **Update state:**
    - Set orchestrator.json status to "complete"
@@ -345,7 +345,7 @@ When all tasks are done (or all remaining tasks are skipped/escalated):
 
 5. **Present to user:**
    - If the user is present: show the summary interactively
-   - If full_auto: write summary to `albert-state/summary.md`
+   - If full_auto: write summary to `self-driving-state/summary.md`
 
 ---
 

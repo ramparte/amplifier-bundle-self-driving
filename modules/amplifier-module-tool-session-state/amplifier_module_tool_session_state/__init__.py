@@ -1,4 +1,4 @@
-"""Albert session state management tools.
+"""Self-driving orchestrator session state management tools.
 
 Provides read_state, write_state, append_log, list_tasks, and read_task
 operations for managing JSON state files in a session directory.

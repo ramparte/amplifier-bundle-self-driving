@@ -22,7 +22,7 @@ meta:
     <example>
     Context: User provides a high-level goal during boot negotiation
     user: 'Add authentication to the API with JWT tokens and role-based access'
-    assistant: 'I'll delegate to albert:task-decomposer to break this into ordered tasks with validation criteria and dependency chains.'
+    assistant: 'I'll delegate to self-driving:task-decomposer to break this into ordered tasks with validation criteria and dependency chains.'
     <commentary>
     High-level goals must be decomposed before workers can execute.
     Task-decomposer reads the codebase to understand what exists,
@@ -33,7 +33,7 @@ meta:
     <example>
     Context: Complex multi-step feature
     user: 'Refactor the database layer to support multi-tenancy'
-    assistant: 'I'll use albert:task-decomposer to create the work breakdown with done_when criteria for each step and risk-first ordering.'
+    assistant: 'I'll use self-driving:task-decomposer to create the work breakdown with done_when criteria for each step and risk-first ordering.'
     <commentary>
     Complex work requires decomposition with clear validation gates
     and dependency ordering. Risk-first ordering tackles hard tasks early.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Albert Watchdog - Crash-recovery safety net for the orchestrator
+# Self-Driving Watchdog - Crash-recovery safety net for the orchestrator
 #
 # Monitors the orchestrator PID and restarts it if it dies.
 # Ultra-thin: only watches, logs, and restarts. No decision-making.
@@ -123,7 +123,7 @@ get_heartbeat_age() {
 # Restart: launch a new orchestrator session
 # ---------------------------------------------------------------------------
 start_new_session() {
-    local resume_context="You are Albert resuming after a crash. Read albert-state/ for full context."
+    local resume_context="You are the self-driving orchestrator resuming after a crash. Read self-driving-state/ for full context."
     local state_file="$STATE_DIR/orchestrator.json"
 
     cd "$PROJECT_DIR"

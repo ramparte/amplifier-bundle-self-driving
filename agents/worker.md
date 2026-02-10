@@ -22,7 +22,7 @@ meta:
     <example>
     Context: Orchestrator has a task spec ready
     user: 'Implement the caching module per spec: create src/cache.py with LRU eviction, add tests in tests/test_cache.py, done_when: tests pass and cache hits reduce DB calls by 50%'
-    assistant: 'I'll delegate to albert:worker with context_depth: none and the full task spec in the instruction.'
+    assistant: 'I'll delegate to self-driving:worker with context_depth: none and the full task spec in the instruction.'
     <commentary>
     Worker always gets context_depth: none. The task spec IS the instruction.
     No orchestrator reasoning leaks through.
@@ -32,7 +32,7 @@ meta:
     <example>
     Context: A concrete build step is needed
     user: 'Create the database migration script for the new schema'
-    assistant: 'I'll use albert:worker — it has filesystem, bash, LSP, and python_check for the job.'
+    assistant: 'I'll use self-driving:worker — it has filesystem, bash, LSP, and python_check for the job.'
     <commentary>
     Any concrete create/modify/build work goes to worker.
     </commentary>

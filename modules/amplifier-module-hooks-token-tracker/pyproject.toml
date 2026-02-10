@@ -1,7 +1,7 @@
 [project]
 name = "amplifier-module-hooks-token-tracker"
 version = "0.1.0"
-description = "Albert token tracking hook - accumulates usage across turns, injects into context"
+description = "Self-driving orchestrator token tracking hook - accumulates usage across turns, injects into context"
 requires-python = ">=3.11"
 dependencies = []
 

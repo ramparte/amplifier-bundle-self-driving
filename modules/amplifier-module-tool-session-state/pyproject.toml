@@ -1,7 +1,7 @@
 [project]
 name = "amplifier-module-tool-session-state"
 version = "0.1.0"
-description = "Albert session state management tools"
+description = "Self-driving orchestrator session state management tools"
 requires-python = ">=3.11"
 dependencies = []
 

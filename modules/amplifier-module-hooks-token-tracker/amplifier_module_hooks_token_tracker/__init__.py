@@ -1,4 +1,4 @@
-"""Albert token tracking hook — accumulates usage across turns.
+"""Self-driving orchestrator token tracking hook — accumulates usage across turns.
 
 Two capabilities:
 1. **Accumulate** token counts from every LLM response (provider:response

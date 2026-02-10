@@ -1,7 +1,7 @@
 [project]
 name = "amplifier-module-hooks-heartbeat"
 version = "0.1.0"
-description = "Albert heartbeat hook - writes timestamp after each orchestrator activity"
+description = "Self-driving orchestrator heartbeat hook - writes timestamp after each orchestrator activity"
 requires-python = ">=3.11"
 dependencies = []
 

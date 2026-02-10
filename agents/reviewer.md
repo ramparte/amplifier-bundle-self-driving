@@ -21,7 +21,7 @@ meta:
     <example>
     Context: Worker has completed an implementation task
     user: 'Review the worker output for the caching module. Spec: [spec]. Done_when: [criteria]. Worker output: [output]. Files changed: [list].'
-    assistant: 'I'll delegate to albert:reviewer with context_depth: none so it evaluates cold, without seeing worker reasoning.'
+    assistant: 'I'll delegate to self-driving:reviewer with context_depth: none so it evaluates cold, without seeing worker reasoning.'
     <commentary>
     Reviewer must evaluate independently. context_depth: none prevents reasoning
     contamination. The orchestrator formats a review package containing only:
@@ -32,7 +32,7 @@ meta:
     <example>
     Context: Quality gate before marking done
     user: 'Validate these changes meet the spec. Tests pass but check edge cases.'
-    assistant: 'I'll use albert:reviewer for adversarial evaluation against the done_when criteria.'
+    assistant: 'I'll use self-driving:reviewer for adversarial evaluation against the done_when criteria.'
     <commentary>
     Every task completion must pass adversarial review. No exceptions.
     </commentary>

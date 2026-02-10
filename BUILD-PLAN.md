@@ -1,6 +1,6 @@
-# Albert Build Plan
+# Self-Driving Orchestrator Build Plan
 
-Exact specifications for implementing the Albert system. This file is designed
+Exact specifications for implementing the self-driving orchestrator system. This file is designed
 to be read by a fresh Amplifier session that will do the implementation work.
 
 **Pre-reading:** Read `DESIGN.md` for full context and rationale. Read the
@@ -12,7 +12,7 @@ already written and should not be modified during implementation).
 ## What Already Exists
 
 ```
-albert/
+self-driving/
 +-- DESIGN.md                              # Full design document (done)
 +-- BUILD-PLAN.md                          # This file (done)
 +-- context/
@@ -61,7 +61,7 @@ sinks).
 
 The worker is a general-purpose implementation agent. It receives a complete
 task spec from the orchestrator and returns output. It has NO awareness of
-Albert's architecture, the Maslow hierarchy, or other tasks. It is just a
+the orchestrator's architecture, the Maslow hierarchy, or other tasks. It is just a
 capable agent that follows instructions.
 
 **Character:**
@@ -69,7 +69,7 @@ capable agent that follows instructions.
 - Follows the task spec exactly
 - Reports what it did, what files it changed, and evidence of completion
 - Has access to: filesystem tools, bash, grep, glob, LSP, python_check
-- Does NOT have access to: Albert state files, other task details
+- Does NOT have access to: orchestrator state files, other task details
 
 **Agent description pattern:** Follow the WHY/WHEN/WHAT/HOW pattern from
 Amplifier agent authoring. The description should make clear this is an
@@ -89,7 +89,7 @@ reasoning -- only the output artifact and evidence.
 - Produces structured verdicts (pass/needs_work/fail)
 - Specific about what's wrong ("in function X, case Y is unhandled")
 - Has access to: filesystem tools (read-only), bash (read-only for running tests), python_check
-- Does NOT have access to: write tools, Albert state files
+- Does NOT have access to: write tools, orchestrator state files
 
 **Critical:** The reviewer's context_depth MUST be "none" when delegated to.
 It must evaluate cold. The orchestrator formats a review spec containing only:
@@ -116,7 +116,7 @@ from boot-sequence.md.
 
 **File:** `agents/state-analyst.md`
 
-Reads Albert state files and diagnoses system health. Used by the Maslow
+Reads orchestrator state files and diagnoses system health. Used by the Maslow
 checks and by the watchdog's recovery analysis.
 
 **Character:**
@@ -138,7 +138,7 @@ details if uncertain.
 
 **Directory:** `modules/tool-session-state/`
 
-A Tool module that lets the orchestrator read and write Albert state files
+A Tool module that lets the orchestrator read and write session state files
 through the LLM tool-calling interface.
 
 **Operations:**
@@ -149,13 +149,13 @@ through the LLM tool-calling interface.
 - `read_task(task_id)` -- Read a specific task file
 
 **Implementation notes:**
-- All paths are relative to `albert-state/` directory (which is relative to CWD)
+- All paths are relative to `self-driving-state/` directory (which is relative to CWD)
 - Validate JSON before writing
 - The `write_state` operation should refuse to write to log.jsonl (append-only)
 - The `append_log` operation auto-adds timestamp if not present
 
 **Why a tool and not just filesystem?** The tool provides:
-1. Path containment (can't escape albert-state/)
+1. Path containment (can't escape self-driving-state/)
 2. JSON validation on write
 3. Structured output (parsed JSON, not raw text)
 4. Append-only enforcement for the log
@@ -266,7 +266,7 @@ while true:
 **start_new_session():**
 ```bash
 # Build resume prompt from state files
-resume_context="You are Albert resuming after a crash. Read albert-state/ for full context."
+resume_context="You are the self-driving orchestrator resuming after a crash. Read self-driving-state/ for full context."
 
 # Start Amplifier in background
 amplifier run --bundle ./bundle.md "$resume_context" &
@@ -275,8 +275,8 @@ echo $!  # Return new PID
 
 **Implementation notes:**
 - Use `jq` for JSON parsing (check if available, fall back to grep if not)
-- Log to `albert-state/watchdog.log` with timestamps
-- Write own PID to `albert-state/watchdog.pid` on startup
+- Log to `self-driving-state/watchdog.log` with timestamps
+- Write own PID to `self-driving-state/watchdog.pid` on startup
 - Handle SIGTERM gracefully (clean exit)
 - The exact `amplifier run` command may need adjustment based on how the CLI
   works -- test this during implementation
@@ -291,7 +291,7 @@ echo $!  # Return new PID
 
 Test the full loop with a trivial task:
 
-1. Start Albert with: "Create a Python function that reverses a string,
+1. Start the orchestrator with: "Create a Python function that reverses a string,
    with tests"
 2. Verify: negotiation happens, plan is presented, user confirms
 3. Verify: watchdog starts, state files are created
@@ -305,7 +305,7 @@ log shows the full lifecycle.
 
 Test stuck detection and skip:
 
-1. Start Albert with 3 tasks, one of which is intentionally impossible
+1. Start the orchestrator with 3 tasks, one of which is intentionally impossible
    (e.g., "implement perpetual motion")
 2. Verify: the impossible task fails max iterations
 3. Verify: the system marks it as stuck and moves on
@@ -316,7 +316,7 @@ Test stuck detection and skip:
 
 Test the watchdog restart:
 
-1. Start Albert with a multi-task goal
+1. Start the orchestrator with a multi-task goal
 2. After 1-2 tasks complete, kill the orchestrator process
 3. Verify: watchdog detects the death and restarts
 4. Verify: new instance reads state files and resumes
@@ -326,7 +326,7 @@ Test the watchdog restart:
 
 Test self-spawn:
 
-1. Start Albert with many tasks (10+)
+1. Start the orchestrator with many tasks (10+)
 2. Monitor token accumulation
 3. Verify: at some point, the orchestrator spawns itself
 4. Verify: the new instance continues from where the old one left off

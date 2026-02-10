@@ -1,6 +1,6 @@
 # Validation Framework
 
-This file defines how Albert validates work. Every task, regardless of type,
+This file defines how the self-driving orchestrator validates work. Every task, regardless of type,
 goes through the same control flow. The evidence collection is type-specific.
 The verdict is always concrete.
 
