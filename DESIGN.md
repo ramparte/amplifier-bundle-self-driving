@@ -151,40 +151,94 @@ Foundation example 18_custom_hooks.py demonstrates the CostTracker pattern.
 
 ## 3. The Hierarchy of Needs
 
-### 3.1 The Model
+### 3.1 Design Intent
+
+The Maslow hierarchy is not just a system health framework. It is the organizing
+principle for a self-directed agent. The lower layers (survival, safety) keep the
+system alive. The middle layers (coordination, quality) keep the system effective.
+The upper layers (self-actualization, growth) make the system genuinely autonomous
+-- capable of setting its own goals, learning from its own experience, and
+improving over time.
+
+Self-motivation is not a future add-on. It is woven into every layer from the
+start. Even at L1, the system is self-aware (tracking its own token usage). At
+L2, it self-heals. At L4, it learns from validation outcomes. At L5, it reflects
+and proposes new goals. The full hierarchy is a gradient from reactive
+self-preservation to proactive self-improvement.
+
+### 3.2 The Model
 
 ```
 +---------------------------------------------------+
-|  L5: SELF-ACTUALIZATION                           |
-|  Goal completion, creative problem-solving,       |
-|  meta-goal formation, self-improvement            |
-|  Mechanism: Goal registry, reflection loops,      |
-|  operational wisdom accumulation                  |
+|  L5: SELF-ACTUALIZATION & GROWTH                  |
+|  Creative problem-solving, meta-goal formation,   |
+|  self-improvement, operational wisdom             |
+|                                                   |
+|  Not just "complete the task list" but "become    |
+|  better at completing task lists." The system     |
+|  reflects on outcomes, notices patterns in its    |
+|  own failures, proposes new goals, and            |
+|  accumulates strategies that persist across runs. |
+|                                                   |
+|  Mechanism: Reflection after each task, wisdom    |
+|  store (append-only), self-proposed goals with    |
+|  human review, pattern recognition across runs    |
 +---------------------------------------------------+
-|  L4: ESTEEM                                       |
-|  Quality, effectiveness, learning from outcomes   |
-|  Mechanism: Validation framework, antagonistic    |
-|  review, outcome tracking, model diversity        |
+|  L4: QUALITY & EFFECTIVENESS                      |
+|  Work meets standards, validation produces        |
+|  honest signal, outcomes are tracked              |
+|                                                   |
+|  The system doesn't just validate -- it learns    |
+|  WHAT validation approaches work for what task    |
+|  types. If antagonistic review keeps catching     |
+|  the same class of issue, that's a pattern to     |
+|  feed back to workers proactively.                |
+|                                                   |
+|  Mechanism: Typed validation framework,           |
+|  antagonistic review, outcome tracking,           |
+|  validation strategy adaptation                   |
 +---------------------------------------------------+
-|  L3: BELONGING                                    |
-|  Sibling awareness, coordination, shared goals    |
+|  L3: COORDINATION & CONTEXT                       |
+|  State is consistent, goals are shared,           |
+|  sibling sessions (if any) are aligned            |
+|                                                   |
+|  The system maintains a coherent understanding    |
+|  of where it is and what it's doing. When         |
+|  resuming after a crash, it can reconstruct its   |
+|  situation from state files alone.                |
+|                                                   |
 |  Mechanism: Shared state files, coordination      |
-|  log, goal registry                               |
+|  log, goal registry, crash recovery protocol      |
 +---------------------------------------------------+
-|  L2: SAFETY                                       |
-|  Error recovery, stuck detection, unsticking      |
-|  Mechanism: Watchdog process, health metrics,     |
-|  recovery procedures, max-retry limits            |
+|  L2: SAFETY & RECOVERY                            |
+|  Errors are caught, stuck states are detected,    |
+|  the system can unstick itself                    |
+|                                                   |
+|  The system never flails. If a task fails twice,  |
+|  it moves on. If it detects a loop, it breaks     |
+|  out. If something unexpected happens, it drops   |
+|  down to L1 and re-establishes basics.            |
+|                                                   |
+|  Mechanism: Watchdog process, stuck detection,    |
+|  max-retry limits, escalation paths               |
 +---------------------------------------------------+
-|  L1: SURVIVAL                                     |
-|  Session coherence, context conservation,         |
-|  state persistence, heartbeat                     |
-|  Mechanism: Heartbeat hook, state files,          |
-|  delegation doctrine, token tracking, self-spawn  |
+|  L1: SURVIVAL & SELF-AWARENESS                    |
+|  Session is coherent, context is conserved,       |
+|  state is persisted, heartbeat is alive           |
+|                                                   |
+|  The most fundamental form of self-awareness:     |
+|  "Am I still functioning?" The system tracks      |
+|  its own resource consumption and takes action    |
+|  before exhaustion -- not because it was told     |
+|  to, but because survival is a precondition for   |
+|  everything else.                                 |
+|                                                   |
+|  Mechanism: Token tracking hook, heartbeat,       |
+|  state files, delegation doctrine, self-spawn     |
 +---------------------------------------------------+
 ```
 
-### 3.2 The Maslow Property
+### 3.3 The Maslow Property
 
 **Lower layers are preconditions for higher layers.** The orchestrator enforces
 this by checking layers bottom-up before attempting any work:
@@ -192,39 +246,45 @@ this by checking layers bottom-up before attempting any work:
 ```
 Before ANY task delegation:
 
-L1 SURVIVAL: Am I healthy?
-  - Is my context getting heavy? (token accumulation tracking)
-    -> If yes: spawn self to continue, hand off state
-  - Has my heartbeat been updated recently?
-    -> If no: write one now
-  - Can I read my state files?
-    -> If no: something is critically wrong, attempt recovery
+L1 SURVIVAL: Am I still functioning?
+  - Token accumulation: approaching context pressure?
+    -> Yes: spawn self to continue, hand off state
+  - Heartbeat: updated recently?
+    -> No: write one now
+  - State files: readable and consistent?
+    -> No: critical failure, attempt recovery
   FAIL: Do not proceed. Self-heal first.
 
-L2 SAFETY: Is the system healthy?
-  - Is the watchdog still running? (check PID file)
-  - Did my last task succeed or fail?
-  - Am I stuck in a loop? (same task failing 2+ times)
-  FAIL: Assess. Move to next task or escalate to user.
+L2 SAFETY: Can I recover from problems?
+  - Watchdog: still running? (check PID file)
+  - Last task: did it succeed or fail?
+  - Loop detection: same task failing 2+ times?
+  FAIL: Assess situation. Skip task, try next, or escalate.
 
-L3 COORDINATION: Is state consistent?
-  - Does goals.json match what I think I'm doing?
-  - Have any external changes been made to state?
-  FAIL: Re-read state. Reconcile before proceeding.
+L3 COORDINATION: Do I know where I am?
+  - Goals: does goals.json match my understanding?
+  - State: have external changes occurred?
+  - Resume: if I just restarted, have I fully re-oriented?
+  FAIL: Re-read all state files. Reconcile before proceeding.
 
-L4 QUALITY: Is my work meeting standards?
-  - Are completed tasks passing validation?
-  - Is the reviewer finding real issues vs rubber-stamping?
-  FAIL: Tighten validation or request human guidance.
+L4 QUALITY: Is my work honest?
+  - Validation: are completed tasks genuinely passing?
+  - Signal quality: is the reviewer finding real issues
+    or rubber-stamping?
+  - Patterns: am I seeing the same class of failure repeatedly?
+    -> Yes: feed the pattern to workers proactively
+  FAIL: Tighten criteria or request human guidance.
 
-L5 GOALS: Am I making progress toward the right things?
-  - How many tasks done vs remaining?
-  - Am I within time budget?
-  - Should I reassess priorities based on what I've learned?
-  FAIL: Reprioritize. Cut scope. Add learnings as meta-goals.
+L5 GROWTH: Am I learning?
+  - Progress: tasks done vs remaining, within time budget?
+  - Reflection: what did I learn from the last task?
+  - Meta-goals: should I add a self-improvement goal based
+    on what I've observed?
+  - Wisdom: have I recorded reusable strategies?
+  FAIL: Reprioritize. Cut scope. Record what I've learned.
 ```
 
-### 3.3 Why Maslow (and not just a checklist)
+### 3.4 Why Maslow (and not just a checklist)
 
 A checklist treats all items equally. Maslow encodes a priority ordering that
 matches how real systems fail:
@@ -232,25 +292,74 @@ matches how real systems fail:
 - A session with corrupted state (L1) cannot coordinate with siblings (L3)
 - A system that can't detect stuck states (L2) will waste resources on L5
 - Quality (L4) is meaningless if the system is working on the wrong goals (L5)
+- Growth (L5) is impossible if the system can't honestly assess quality (L4)
 
 The hierarchy also provides a natural escalation path: when higher layers fail,
 drop down and ensure lower layers are intact before retrying.
 
-### 3.4 The Self-Motivation Extension (Future)
+**The self-motivation gradient:** Each layer embodies a progressively more
+sophisticated form of self-awareness:
 
-Layers 1-5 are the initial build. The self-motivation extension adds:
+| Layer | Self-Awareness Form | Question |
+|-------|--------------------|--------------------|
+| L1 | Resource awareness | "Am I still alive?" |
+| L2 | Failure awareness | "Am I stuck?" |
+| L3 | Situational awareness | "Where am I?" |
+| L4 | Quality awareness | "Am I doing well?" |
+| L5 | Strategic awareness | "Am I becoming better?" |
 
-**L6: META-COGNITION** (future layer)
-- Reflect on completed work: what went well, what was hard?
-- Notice patterns: "I keep failing at X" -> add "improve at X" to goals
-- Extract strategies: "Approach Y worked for problem Z" -> save to wisdom library
-- Propose new goals: "Based on what I've learned, I should also do W"
+This gradient is the path from a reactive process to a genuinely self-directed
+agent. Each layer builds on the one below. A system that can answer all five
+questions is, functionally, self-aware -- not through introspection, but through
+external structures that create the equivalent.
 
-This requires:
-- A persistent "operational wisdom" store (append-only, indexed by pattern type)
-- A reflection step after each task completion
-- A mechanism for the system to modify its own goal registry
-- Human review of self-proposed goals (initially; relax as trust builds)
+### 3.5 The Wisdom Store
+
+The wisdom store is the persistence layer for L5. It accumulates across runs,
+making each run smarter than the last.
+
+```
+wisdom/
++-- patterns.jsonl       # Append-only: strategies, failure patterns, insights
++-- meta-goals.jsonl     # Self-proposed goals awaiting human review
++-- run-reflections/     # Per-run retrospective summaries
+    +-- run-001.json     # "What I learned from this run"
+    +-- run-002.json
+```
+
+**Pattern entry structure:**
+```json
+{
+  "id": "pat-007",
+  "discovered_at": "2026-02-10T...",
+  "type": "failure_pattern | strategy | insight | capability_gap",
+  "content": "Async code tasks fail on first attempt when worker doesn't
+              read existing async patterns in the codebase first",
+  "action": "Instruct workers to survey existing async patterns before
+             implementing new async code",
+  "applied_count": 0,
+  "effectiveness": null
+}
+```
+
+**The feedback loop:**
+1. Task completes (pass or fail) -> reflection step extracts patterns
+2. Pattern is written to wisdom store
+3. On next run, boot sequence reads wisdom store
+4. Relevant patterns are injected into task specs for workers
+5. After applying a pattern, record whether it helped (effectiveness)
+6. Patterns with high effectiveness get promoted to standard practice
+7. Patterns that never help get pruned
+
+**Meta-goal proposal:**
+When the system notices a recurring problem it can't solve (e.g., "I keep
+failing at database migration tasks"), it can propose a meta-goal: "Research
+database migration best practices." The proposal goes into meta-goals.jsonl
+with status "proposed". The human reviews and either approves (becomes a real
+goal), modifies, or rejects.
+
+Initially, all meta-goals require human approval. As trust builds, some
+categories (e.g., "research X") could be auto-approved within a time budget.
 
 ---
 
