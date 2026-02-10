@@ -1,0 +1,19 @@
+bundle:
+  name: albert-behavior
+  version: 0.1.0
+  description: |
+    Albert orchestration capability - task decomposition, adversarial review,
+    state tracking, and self-managing execution loop.
+
+agents:
+  include:
+    - albert:worker
+    - albert:reviewer
+    - albert:task-decomposer
+    - albert:state-analyst
+
+context:
+  include:
+    - albert:context/boot-sequence.md
+    - albert:context/orchestration-doctrine.md
+    - albert:context/validation-framework.md
