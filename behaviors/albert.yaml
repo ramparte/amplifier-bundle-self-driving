@@ -5,6 +5,18 @@ bundle:
     Albert orchestration capability - task decomposition, adversarial review,
     state tracking, and self-managing execution loop.
 
+# Albert-specific tool
+tools:
+  - module: tool-session-state
+    source: ./modules/amplifier-module-tool-session-state
+
+# Albert-specific hooks
+hooks:
+  - module: hooks-heartbeat
+    source: ./modules/amplifier-module-hooks-heartbeat
+  - module: hooks-token-tracker
+    source: ./modules/amplifier-module-hooks-token-tracker
+
 agents:
   include:
     - albert:worker
