@@ -48,7 +48,7 @@ tools:
   - module: tool-lsp
     source: git+https://github.com/microsoft/amplifier-bundle-lsp@main#subdirectory=modules/tool-lsp
   - module: tool-session-state
-    source: ./modules/amplifier-module-tool-session-state
+    source: ../modules/amplifier-module-tool-session-state
 ---
 
 # Worker

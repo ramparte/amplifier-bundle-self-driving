@@ -8,14 +8,21 @@ bundle:
 # Albert-specific tool
 tools:
   - module: tool-session-state
-    source: ./modules/amplifier-module-tool-session-state
+    source: ../modules/amplifier-module-tool-session-state
+    config:
+      state_dir: albert-state
 
 # Albert-specific hooks
 hooks:
   - module: hooks-heartbeat
-    source: ./modules/amplifier-module-hooks-heartbeat
+    source: ../modules/amplifier-module-hooks-heartbeat
+    config:
+      state_dir: albert-state
   - module: hooks-token-tracker
-    source: ./modules/amplifier-module-hooks-token-tracker
+    source: ../modules/amplifier-module-hooks-token-tracker
+    config:
+      state_dir: albert-state
+      inject_context: true
 
 agents:
   include:
